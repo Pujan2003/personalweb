@@ -296,6 +296,33 @@
 
   const GALLERY_FILES = {
 
+    langtang: [
+      'langtang-01.jpg',
+      'langtang-02.jpg',
+      'langtang-03.jpg',
+      'langtang-04.jpg',
+      'langtang-05.jpg',
+      'langtang-06.jpg',
+      'langtang-07.jpg',
+      'langtang-08.jpg',
+      'langtang-09.jpg',
+      'langtang-10.jpg',
+      'langtang-11.jpg',
+      'langtang-12.jpg',
+      'langtang-13.jpg',
+      'langtang-14.jpg',
+      'langtang-15.jpg',
+      'langtang-16.jpg',
+      'langtang-17.jpg',
+      'langtang-18.jpg',
+      'langtang-19.jpg',
+      'langtang-20.jpg',
+      'langtang-21.jpg',
+      'langtang-22.jpg',
+      'langtang-23.jpg'
+    ],
+
+
     amayangri: [
       'amayangri-01.jpg',
       'amayangri-02.JPG',
@@ -538,37 +565,48 @@
      The exact filenames are already known.
      ========================================================= */
 
-  async function discoverImages(prefix) {
 
-    if (galleryCache.has(prefix)) {
-      return galleryCache.get(prefix);
-    }
+     async function discoverImages(prefix) {
 
+       if (galleryCache.has(prefix)) {
+         return galleryCache.get(prefix);
+       }
 
-    const files =
-      GALLERY_FILES[prefix] || [];
+       const images = [];
 
+       async function imageExists(path) {
+         return new Promise((resolve) => {
+           const img = new Image();
 
-    const images =
-      files.map(
-        function (filename) {
+           img.onload = () => resolve(true);
+           img.onerror = () => resolve(false);
 
-          return IMAGE_FOLDER +
-            filename;
+           img.src = path;
+         });
+       }
 
-        }
-      );
+       for (let i = 1; i <= 300; i++) {
 
+         const number = String(i).padStart(2, '0');
 
-    galleryCache.set(
-      prefix,
-      images
-    );
+         let path = IMAGE_FOLDER + prefix + '-' + number + '.jpg';
 
+         if (!(await imageExists(path))) {
+           path = IMAGE_FOLDER + prefix + '-' + number + '.JPG';
 
-    return images;
+           if (!(await imageExists(path))) {
+             break;
+           }
+         }
 
-  }
+         images.push(path);
+       }
+
+       galleryCache.set(prefix, images);
+
+       return images;
+     }
+
 
 
   /* =========================================================
@@ -1648,374 +1686,3 @@
   updateScrollTop();
 
 })();
-// =====================================
-// EXPLORE WITH AI
-// =====================================
-// =====================================
-// EXPLORE WITH AI — DYNAMIC PROMPTS
-// =====================================
-
-const aiPromptPool = [
-
-  // JOURNEYS & DESTINATIONS
-
-  "What makes Pikey Peak special?",
-  "Tell me something interesting about Upper Mustang.",
-  "What makes Tilicho Lake worth visiting?",
-  "What is special about the Manang region?",
-  "Tell me about Ama Yangri.",
-  "What makes Pathibhara interesting?",
-  "Why do people visit Sandakpur?",
-  "What is Kuri Village like?",
-  "Tell me about Kalinchowk.",
-  "What makes Ilam different from the high Himalayas?",
-  "Tell me about Manungkot.",
-  "What makes eastern Nepal worth exploring?",
-  "Which place in Nepal feels the most peaceful?",
-  "Which places in Nepal are still relatively quiet?",
-  "What are some underrated destinations in Nepal?",
-
-  // TREKKING
-
-  "Which Himalayan trek is good for solitude?",
-  "Which Nepal treks are less crowded?",
-  "What is a good short trek in Nepal?",
-  "Which trek gives the best mountain views for fewer days?",
-  "What is a good trek for someone new to high altitude?",
-  "Which Nepal trek feels the most adventurous?",
-  "What are some underrated trekking routes in Nepal?",
-  "Which trek is best for someone who dislikes crowds?",
-  "What should I know before my first Himalayan trek?",
-  "How should I prepare for a high-altitude trek?",
-  "What should I pack for a week-long Himalayan trek?",
-  "How do I know if I am acclimatizing properly?",
-  "What makes a trekking route genuinely difficult?",
-  "How much should I walk each day on a Himalayan trek?",
-  "What are the biggest mistakes people make while trekking in Nepal?",
-
-  // MOUNTAINS & LANDSCAPES
-
-  "Which mountains can you see from Nepal?",
-  "Where can I get incredible Himalayan sunrise views?",
-  "Which Himalayan landscapes are the most unusual?",
-  "Why do the Himalayas look so different from valley to valley?",
-  "What makes high-altitude landscapes so dramatic?",
-  "Where can I find wide Himalayan panoramas?",
-  "Which places in Nepal have dramatic mountain valleys?",
-  "What makes Himalayan passes so interesting?",
-  "Why do some Himalayan valleys look almost Tibetan?",
-  "Where can I experience a truly remote mountain landscape?",
-  "What are some beautiful Himalayan viewpoints?",
-  "Which mountains are easiest to recognize from Nepal?",
-  "Why does the landscape change so quickly with altitude?",
-
-  // QUIET & REMOTE PLACES
-
-  "Where can I go in Nepal to escape the crowds?",
-  "Suggest a peaceful mountain destination in Nepal.",
-  "Where can I find a quieter trail in Nepal?",
-  "Which places in Nepal still feel remote?",
-  "Where can I experience a slower side of Nepal?",
-  "What are some quiet places near the Himalayas?",
-  "Where can I go for a few days without a busy tourist scene?",
-  "Which Nepal destinations feel least commercial?",
-  "Where can I find solitude in the mountains?",
-  "Suggest a lesser-known place in Nepal for a short adventure.",
-  "What are some overlooked mountain destinations in Nepal?",
-
-  // ROUTES & ADVENTURE
-
-  "What is the most interesting way to explore Nepal overland?",
-  "Which mountain routes are worth taking slowly?",
-  "What makes a good trekking route?",
-  "How do I choose between two trekking routes?",
-  "Which routes combine villages and mountain scenery?",
-  "What are some scenic road journeys in Nepal?",
-  "Which Nepal routes are good for an adventurous road trip?",
-  "Where can I combine a motorcycle ride with trekking?",
-  "What should I consider before taking a remote mountain road?",
-  "Which routes are good for a four-day adventure?",
-  "What makes a route worth taking even if it is longer?",
-
-  // PHOTOGRAPHY
-
-  "What is the best season for mountain photography in Nepal?",
-  "Where can I photograph Himalayan sunrises?",
-  "What makes a good mountain photograph?",
-  "Which Nepal landscapes are best for photography?",
-  "When is the best light for Himalayan photography?",
-  "How do I photograph mountains in changing weather?",
-  "What should I carry for trekking photography?",
-  "How can I take better travel photographs while trekking?",
-  "Where can I find dramatic landscapes for photography?",
-  "What makes sunrise in the Himalayas look so different?",
-
-  // CULTURE & PLACES
-
-  "Why are prayer flags so common in the Himalayas?",
-  "What makes Sherpa culture unique?",
-  "Why are monasteries important in Himalayan villages?",
-  "What are mani walls?",
-  "Why do Himalayan villages look the way they do?",
-  "How does altitude affect life in mountain communities?",
-  "What are some interesting traditions in the Himalayas?",
-  "How is life different in high-altitude villages?",
-  "Why do different regions of Nepal feel culturally different?",
-  "What makes Mustang culturally different from other parts of Nepal?",
-
-  // SEASONS & CONDITIONS
-
-  "When is the best time to trek in Nepal?",
-  "What is trekking in Nepal like during winter?",
-  "Can you trek in Nepal during monsoon?",
-  "Which season gives the clearest Himalayan views?",
-  "Why is autumn popular for trekking in Nepal?",
-  "What changes when you trek in the Himalayas during spring?",
-  "What should I expect from mountain weather?",
-  "Why can Himalayan weather change so quickly?",
-  "Which season is best for quiet trekking?",
-  "What should I know about trekking during the colder months?",
-
-  // GENERAL TRAVEL CURIOSITY
-
-  "What is a place in Nepal more people should know about?",
-  "If I had only four days in Nepal, where could I go?",
-  "Suggest an unusual Nepal adventure.",
-  "What is one Himalayan experience people often overlook?",
-  "Where should I go if I want mountains without a famous trekking route?",
-  "What is the difference between trekking and a mountain expedition?",
-  "Why do people become so attached to the Himalayas?",
-  "What makes a journey memorable?",
-  "Why does travelling slowly change the experience?",
-  "What makes a destination feel authentic?",
-  "Tell me something surprising about Nepal.",
-  "Give me a mountain destination I probably haven't heard of.",
-  "What is one place in Nepal worth visiting before it becomes crowded?",
-  "What kind of traveller would enjoy the quieter side of Nepal?",
-  "What is the most underrated thing about travelling through Nepal?"
-];
-
-function showRandomAIPrompts() {
-  const container = document.getElementById("ai-suggestions");
-
-  if (!container) return;
-
-  const journeyPrompts = aiPromptPool.filter(prompt =>
-    /Pikey|Mustang|Tilicho|Manang|Ama Yangri|Pathibhara|Sandakpur|Kuri|Kalinchowk|Ilam|Manungkot/i.test(prompt)
-  );
-
-  const nepalPrompts = aiPromptPool.filter(prompt =>
-    /Nepal|Himalayan|trek|mountain|trail|altitude|village|Himalayas/i.test(prompt)
-  );
-
-  const curiosityPrompts = aiPromptPool.filter(prompt =>
-    !journeyPrompts.includes(prompt) && !nepalPrompts.includes(prompt)
-  );
-
-  function randomItem(array) {
-    return array[Math.floor(Math.random() * array.length)];
-  }
-
-  const selectedPrompts = [
-    randomItem(journeyPrompts),
-    randomItem(nepalPrompts),
-    randomItem(curiosityPrompts)
-  ];
-
-  container.innerHTML = selectedPrompts
-    .map(prompt => `
-      <button type="button">${prompt}</button>
-    `)
-    .join("");
-
-  const buttons = container.querySelectorAll("button");
-
-  buttons.forEach((button, index) => {
-    button.addEventListener("click", function() {
-      askAI(selectedPrompts[index]);
-    });
-  });
-}
-
-document.addEventListener("DOMContentLoaded", function() {
-  showRandomAIPrompts();
-});
-document.addEventListener("DOMContentLoaded", function() {
-  showRandomAIPrompts();
-});
-let previousInteractionId = null;
-
-async function sendAIMessage() {
-  const input = document.getElementById("ai-input");
-  const chat = document.getElementById("ai-chat");
-
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  addAIMessage("YOU", message, "user");
-  input.value = "";
-
-  addAIMessage("THE JOURNAL", '<span class="ai-thinking"><span></span><span></span><span></span></span>', "bot");
-
-  try {
-    const response = await fetch("https://beyond-the-trail-ai.onrender.com/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: message,
-        previousInteractionId: previousInteractionId
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
-    }
-
-    previousInteractionId = data.interactionId;
-
-    chat.lastElementChild.remove();
-
-    addAIMessage("THE JOURNAL", data.reply, "bot");
-
-  } catch (error) {
-    console.error("AI error:", error);
-
-    chat.lastElementChild.remove();
-
-    addAIMessage(
-      "THE JOURNAL",
-      "I could not connect to the journal right now. Please make sure the AI server is running.",
-      "bot"
-    );
-  }
-}
-
-
-function addAIMessage(label, text, type) {
-  const chat = document.getElementById("ai-chat");
-
-  const message = document.createElement("div");
-
-  message.className =
-    type === "user"
-      ? "ai-message ai-message-user"
-      : "ai-message ai-message-bot";
-
-  const formattedText =
-    text.includes('class="ai-thinking"')
-      ? text
-      : formatAIText(text);
-
-  message.innerHTML = `
-    <span class="ai-label">${label}</span>
-    <div class="ai-text">${formattedText}</div>
-  `;
-
-  chat.appendChild(message);
-
-  chat.scrollTop = chat.scrollHeight;
-}
-function formatAIText(text) {
-  let formatted = escapeAIText(text);
-  formatted = formatted.replace(/【\d+†[^】]+】/g, "");
-
-  // Remove escaped Markdown characters
-  formatted = formatted.replace(/\\([*_#-])/g, "$1");
-
-  // Convert headings
-  formatted = formatted.replace(
-    /^(#{1,6})\s+(.+)$/gm,
-    function(match, hashes, title) {
-      const level = Math.min(hashes.length + 1, 6);
-      return `<h${level}>${title.trim()}</h${level}>`;
-    }
-  );
-
-  // Convert bold
-  formatted = formatted.replace(
-    /\*\*(.*?)\*\*/g,
-    "<strong>$1</strong>"
-  );
-
-  // Convert italic
-  formatted = formatted.replace(
-    /(?<!\*)\*([^*\n]+)\*(?!\*)/g,
-    "<em>$1</em>"
-  );
-
-  // Convert bullet lists
-  formatted = formatted.replace(
-    /(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g,
-    function(match, list) {
-      const items = list
-        .trim()
-        .split("\n")
-        .map(item => item.replace(/^[-*]\s+/, "").trim())
-        .filter(Boolean)
-        .map(item => `<li>${item}</li>`)
-        .join("");
-
-      return `<ul>${items}</ul>`;
-    }
-  );
-
-  // Fix repeated numbered headings
-  let routeNumber = 0;
-
-  formatted = formatted.replace(
-    /^1\.\s+(.+)$/gm,
-    function(match, title) {
-      routeNumber++;
-      return `${routeNumber}. ${title}`;
-    }
-  );
-
-  // Convert paragraphs
-  const blocks = formatted
-    .split(/\n\s*\n/)
-    .map(block => block.trim())
-    .filter(Boolean);
-
-  formatted = blocks
-    .map(block => {
-      if (
-        block.startsWith("<h") ||
-        block.startsWith("<ul>") ||
-        block.startsWith("<ol>")
-      ) {
-        return block;
-      }
-
-      return `<p>${block.replace(/\n/g, "<br>")}</p>`;
-    })
-    .join("");
-
-  return formatted;
-}
-
-function escapeAIText(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-
-function askAI(question) {
-  const input = document.getElementById("ai-input");
-
-  input.value = question;
-
-  sendAIMessage();
-}
-
-
-document.getElementById("ai-input").addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    sendAIMessage();
-  }
-});

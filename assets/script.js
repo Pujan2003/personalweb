@@ -567,47 +567,20 @@
 
 
      async function discoverImages(prefix) {
+    if (galleryCache.has(prefix)) {
+        return galleryCache.get(prefix);
+    }
 
-       if (galleryCache.has(prefix)) {
-         return galleryCache.get(prefix);
-       }
+    const files = GALLERY_FILES[prefix] || [];
 
-       const images = [];
+    const images = files.map(function (filename) {
+        return IMAGE_FOLDER + filename;
+    });
 
-       async function imageExists(path) {
-         return new Promise((resolve) => {
-           const img = new Image();
+    galleryCache.set(prefix, images);
 
-           img.onload = () => resolve(true);
-           img.onerror = () => resolve(false);
-
-           img.src = path;
-         });
-       }
-
-       for (let i = 1; i <= 300; i++) {
-
-         const number = String(i).padStart(2, '0');
-
-         let path = IMAGE_FOLDER + prefix + '-' + number + '.jpg';
-
-         if (!(await imageExists(path))) {
-           path = IMAGE_FOLDER + prefix + '-' + number + '.JPG';
-
-           if (!(await imageExists(path))) {
-             break;
-           }
-         }
-
-         images.push(path);
-       }
-
-       galleryCache.set(prefix, images);
-
-       return images;
-     }
-
-
+    return images;
+}
 
   /* =========================================================
      PRELOAD LIGHTBOX IMAGE
@@ -1452,23 +1425,6 @@
             */
 
             await buildGallery();
-
-
-            /*
-              Keep the loading animation visible briefly
-              so it can actually be seen.
-            */
-
-            await new Promise(
-              function (resolve) {
-
-                setTimeout(
-                  resolve,
-                  350
-                );
-
-              }
-            );
 
 
             button.classList.remove(
